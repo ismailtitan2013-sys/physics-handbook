@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics 7 Lab — Интерактивный справочник по физике 7 класс</title>
+  <meta name="description" content="Красивый интерактивный справочник по физике за 7 класс (российская программа): формулы с KaTeX, калькуляторы, умный поиск, единицы СИ, символы «Не путай!», шпаргалка и тренажёр." />
+
+  <!-- Шрифты (если нет интернета — аккуратно подставятся системные) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX для книжного отображения формул (плюс встроенный офлайн-фоллбэк) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Живой 60fps фон с параллаксом, формулами и реакцией на курсор -->
+  <canvas id="physicsBgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Липкая шапка -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Physics 7 Lab">
+        <span class="brand-mark">ρ</span>
+        <span class="brand-text">
+          <strong>Physics 7 Lab</strong>
+          <small>Физика · 7 класс</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" class="header-search-btn" id="headerSearchBtn" aria-label="Открыть умный поиск">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="hs-text">Поиск…</span>
+          <span class="kbd">Ctrl K</span>
+        </button>
+
+        <div class="settings-wrap">
+          <button type="button" class="header-icon-btn" id="settingsToggle" title="Настройки живого фона" aria-label="Настройки живого фона">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <div class="settings-popover" id="settingsPopover">
+            <h4>Живой фон</h4>
+            <label class="setting-row">
+              <span>Скорость дрейфа</span>
+              <input type="range" id="bgSpeed" min="0.2" max="2.2" step="0.1" value="1" />
+            </label>
+            <label class="setting-row">
+              <span>Сила дрожания частиц</span>
+              <input type="range" id="bgJitter" min="0" max="2" step="0.1" value="0.7" />
+            </label>
+            <label class="setting-row">
+              <span>Количество элементов</span>
+              <input type="range" id="bgDensity" min="0.4" max="1.6" step="0.1" value="1" />
+            </label>
+            <label class="setting-toggle">
+              <span>Показывать факты на фоне</span>
+              <input type="checkbox" id="bgFacts" checked />
+            </label>
+            <label class="setting-toggle">
+              <span>Пауза (экономия батареи)</span>
+              <input type="checkbox" id="bgPause" />
+            </label>
+          </div>
+        </div>
+
+        <button type="button" class="header-icon-btn" id="themeToggle" aria-label="Переключить тему"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">✦ Интерактивная лаборатория · 7 класс</div>
+      <h1>Физика 7 класса, в которую <span class="hero-gradient">влюбляешься</span></h1>
+      <p class="hero-sub">
+        Все формулы, пошаговые калькуляторы, умный поиск-энциклопедия, перевод единиц СИ, гид по греческим буквам «Не путай!», шпаргалка для печати и тренажёр.
+      </p>
+
+      <button type="button" class="hero-search-trigger" id="heroSearchTrigger">
+        <span class="hst-left">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Спроси: «что такое Ньютон», «ро», «ρ vs p», «КПД»…</span>
+        </span>
+        <span class="kbd">/</span>
+      </button>
+
+      <div class="quick-prompts">
+        <span class="qp-label">Попробуй:</span>
+        <button type="button" class="qp-chip" data-quick-search="что такое Ньютон">что такое Ньютон</button>
+        <button type="button" class="qp-chip" data-quick-search="плотность">плотность</button>
+        <button type="button" class="qp-chip" data-quick-search="закон Архимеда">закон Архимеда</button>
+        <button type="button" class="qp-chip" data-quick-search="ρ vs p">ρ vs p</button>
+        <button type="button" class="qp-chip" data-quick-search="КПД">КПД</button>
+      </div>
+    </section>
+
+    <!-- Вкладки -->
+    <div class="tabs-wrapper">
+      <nav class="tabs-nav" id="tabsNav" aria-label="Разделы справочника">
+        <div class="tab-indicator" id="tabIndicator"></div>
+        <button type="button" class="tab-btn active" data-tab="formulas">📐 Формулы</button>
+        <button type="button" class="tab-btn" data-tab="units">📏 Единицы</button>
+        <button type="button" class="tab-btn" data-tab="symbols">🔤 Символы</button>
+        <button type="button" class="tab-btn" data-tab="concepts">🧠 Учёные</button>
+        <button type="button" class="tab-btn" data-tab="facts">✦ Факты</button>
+        <button type="button" class="tab-btn" data-tab="cheatsheet">📋 Шпаргалка</button>
+        <button type="button" class="tab-btn" data-tab="trainer">🎯 Тренажёр</button>
+        <button type="button" class="tab-btn" data-tab="favorites">
+          ⭐ Избранное <span class="fav-count-badge" id="favCountBadge">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Контент активной вкладки -->
+    <section id="mainContent">
+      <div id="tabContent"></div>
+    </section>
+
+    <footer class="site-footer">
+      Physics 7 Lab · Автономный справочник по физике за 7 класс (российская программа). Вся база знаний вынесена в папку <code>data/</code>.
+    </footer>
+  </main>
+
+  <!-- Модальное окно умного поиска -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Умный поиск">
+    <div class="modal-panel search-panel">
+      <div class="search-input-bar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchModalInput" placeholder="Поиск: Ньютон, буква p с хвостиком, как найти скорость, КПД…" autocomplete="off" />
+        <button type="button" class="modal-close-btn" data-close-modal="searchModal" aria-label="Закрыть поиск">×</button>
+      </div>
+      <div class="search-results-body" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно подробностей формулы -->
+  <div class="modal-backdrop" id="formulaModal" role="dialog" aria-modal="true" aria-label="Подробности формулы">
+    <div class="modal-panel">
+      <button type="button" class="modal-close-btn" data-close-modal="formulaModal" aria-label="Закрыть">×</button>
+      <div id="formulaModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Всплывающие уведомления -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 1. База знаний (легко редактировать отдельно от дизайна!) -->
+  <script src="data/categories.js"></script>
+  <script src="data/formulas.js"></script>
+  <script src="data/concepts.js"></script>
+  <script src="data/symbols.js"></script>
+  <script src="data/units.js"></script>
+  <script src="data/facts.js"></script>
+  <script src="data/quiz.js"></script>
+
+  <!-- 2. Модули приложения -->
+  <script src="js/math-render.js"></script>
+  <script src="js/canvas-bg.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/trainer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
